@@ -39,14 +39,22 @@ layout: page
   {% endfor %}
 {% endif %}
 
+{% unless paginator.previous_page %}
+  {% include research-home.html %}
+  <h2 id="writing" class="research-writing-title">Engineering Notes</h2>
+  <p class="research-writing-intro">Systems, open source, and programming.</p>
+{% else %}
+  <h1 id="writing" class="research-writing-title">Engineering Notes</h1>
+{% endunless %}
+
 <div id="post-list">
 
 {% for post in posts %}
 
   <div class="post-preview">
-    <h1>
+    {% if paginator.previous_page %}<h2 class="research-note-title">{% else %}<h3 class="research-note-title">{% endif %}
       <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    </h1>
+    {% if paginator.previous_page %}</h2>{% else %}</h3>{% endif %}
 
     <div class="post-content">
       <p>

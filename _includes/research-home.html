@@ -1,0 +1,36 @@
+<div class="research-home">
+  <header class="research-intro">
+    <p class="research-kicker">Research &amp; Engineering</p>
+    <h1>Taeseong Yu</h1>
+    <p class="research-lede">I’m a software engineer at NAVER working on machine learning systems. I’m interested in how robots use past observations to decide what to do next, and how we can test whether they use the right evidence.</p>
+    <ul class="research-links" aria-label="Profile links">
+      <li><a href="https://github.com/{{ site.github.username }}">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/taeseong-yu-852468242/">LinkedIn</a></li>
+      <li><a href="{{ '/about/' | relative_url }}">About</a></li>
+      <li><a href="#writing">Engineering Notes</a></li>
+    </ul>
+  </header>
+
+  <section class="research-section" aria-labelledby="research-interests">
+    <h2 id="research-interests">Research Interests</h2>
+    <ul class="research-topics">
+      <li><strong>Robot learning:</strong> vision–language–action models, visual memory, and long-horizon behavior.</li>
+      <li><strong>Evaluation:</strong> reproducible simulation and controlled tests of what robot policies rely on.</li>
+    </ul>
+  </section>
+
+  <section class="research-section" aria-labelledby="selected-projects">
+    <h2 id="selected-projects">Selected Project</h2>
+    <article class="research-project">
+      <p class="research-kicker">Open source · ROS 2 / Gazebo</p>
+      <h3>OOMWOO: Cleaning While Mapping</h3>
+      <p>I built a simulator-tested planner that starts cleaning without a prior map and updates its path as it discovers more floor space. Automated checks score both floor coverage and map completeness.</p>
+      <p><strong>92.8–96.7% final floor coverage</strong> across five starting poses in one simulated living room. The report also documents where path efficiency and low obstacles remain a problem.</p>
+      <ul class="research-links" aria-label="OOMWOO project links">
+        <li><a href="https://github.com/yugeeklab/oomwoo-clean-and-map">Code</a></li>
+        <li><a href="https://github.com/yugeeklab/oomwoo-clean-and-map#where-it-stands">Results</a></li>
+        <li><a href="https://github.com/makerspet/oomwoo/pull/73">Upstream contribution</a></li>
+      </ul>
+    </article>
+  </section>
+</div>

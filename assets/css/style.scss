@@ -10,3 +10,126 @@ $tab-count: {{ site.tabs | size | plus: 1 }}; // plus 1 for home tab
 @import "{{ site.theme }}";
 
 /* append your custom style below */
+
+.research-home {
+  --research-rule: rgba(128, 128, 128, .3);
+  color: var(--text-color, inherit);
+  margin-bottom: 2.8rem;
+
+  .research-intro {
+    padding: clamp(1.4rem, 4vw, 3rem) 0 1.6rem;
+    border-bottom: 1px solid var(--research-rule);
+  }
+
+  .research-intro h1 {
+    color: var(--heading-color);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.65rem, 6vw, 3.8rem);
+    font-weight: 600;
+    letter-spacing: -.045em;
+    line-height: 1.04;
+    margin: .5rem 0 .85rem;
+  }
+
+  .research-kicker {
+    color: var(--link-color, #2a408e);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .research-lede {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    margin: 0 0 .9rem;
+    max-width: 61ch;
+  }
+
+  .research-section {
+    margin-top: 1.65rem;
+  }
+
+  h2 {
+    color: var(--heading-color);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 .7rem;
+    padding-top: 0;
+  }
+
+  .research-topics {
+    line-height: 1.6;
+    margin: 0;
+    padding-left: 1.2rem;
+
+    li + li {
+      margin-top: .25rem;
+    }
+  }
+
+  .research-project {
+    background: rgba(128, 128, 128, .05);
+    border: 1px solid var(--research-rule);
+    border-left: 3px solid var(--link-color, #2a408e);
+    border-radius: .25rem;
+    padding: clamp(1rem, 3vw, 1.45rem);
+  }
+
+  .research-project h3 {
+    color: var(--heading-color);
+    font-size: 1.18rem;
+    margin: .35rem 0 .6rem;
+    padding-top: 0;
+  }
+
+  .research-project p:not(.research-kicker) {
+    line-height: 1.55;
+    margin-bottom: .7rem;
+  }
+
+  .research-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+
+    a {
+      color: var(--link-color, #2a408e);
+      display: inline-block;
+      padding: .2rem 0;
+      text-decoration: underline;
+      text-underline-offset: .18em;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--link-color, #2a408e);
+      outline-offset: .2em;
+    }
+  }
+}
+
+#page .research-writing-title {
+  color: var(--heading-color);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  margin: .9rem 0 .3rem;
+  padding-top: 0;
+  scroll-margin-top: 5rem;
+}
+
+#page .research-writing-intro {
+  margin: 0 0 .7rem;
+}
+
+#post-list .research-note-title {
+  font-size: 1.4rem;
+  margin: 0 0 .35rem;
+  padding-top: 0;
+}
