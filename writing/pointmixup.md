@@ -20,9 +20,10 @@ Taking the union can double the number of points if the sets are disjoint. My fi
 For two point sets of equal size, the paper uses an optimal one-to-one assignment. It matches each source point to a target point so that the total Euclidean transport cost is as small as possible. This is an Earth Mover's Distance (EMD) problem:
 
 $$
-\phi^* = \arg\min_{\phi} \sum_{i=1}^{N} \lVert x_i-y_{\phi(i)} \rVert_2,
-\qquad
-d_{\mathrm{EMD}}(X,Y) = \frac{1}{N}\sum_{i=1}^{N}\lVert x_i-y_{\phi^*(i)} \rVert_2.
+\begin{aligned}
+\phi^* &= \arg\min_{\phi}\sum_{i=1}^{N}\lVert x_i-y_{\phi(i)}\rVert_2, \\
+d_{\mathrm{EMD}}(X,Y) &= \frac{1}{N}\sum_{i=1}^{N}\lVert x_i-y_{\phi^*(i)}\rVert_2.
+\end{aligned}
 $$
 
 Then, rather than selecting a subset of points, we move every point partway toward its match. With $\lambda$ between zero and one:
@@ -39,9 +40,10 @@ The same weight can combine the training labels. The geometry now changes along 
 The paper also extends the idea to an intermediate feature representation. The matched indices are used to mix both coordinates and their associated features:
 
 $$
-x_i^{\mathrm{mix}} = (1-\lambda)x_i + \lambda y_{\phi^*(i)},
-\qquad
-z_i^{\mathrm{mix}} = (1-\lambda)z_i^{(x)} + \lambda z_{\phi^*(i)}^{(y)}.
+\begin{aligned}
+x_i^{\mathrm{mix}} &= (1-\lambda)x_i + \lambda y_{\phi^*(i)}, \\
+z_i^{\mathrm{mix}} &= (1-\lambda)z_i^{(x)} + \lambda z_{\phi^*(i)}^{(y)}.
+\end{aligned}
 $$
 
 My takeaway: for unordered data, deciding **what corresponds to what** is the key step. Once that is defined, the interpolation itself is straightforward.
