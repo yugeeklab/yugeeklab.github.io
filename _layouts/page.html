@@ -16,6 +16,9 @@ layout: default
         {% endif %}
       </h1>
       <div class="post-content">
+        {% if page.translation_of %}
+          <p><a href="{{ page.translation_of | relative_url }}" hreflang="ko">Original Korean</a></p>
+        {% endif %}
         {{ content }}
       </div>
     {% else %}

@@ -45,16 +45,12 @@
 
     <section class="front-section front-writing" aria-labelledby="writing">
       <h2 id="writing">Writing</h2>
-      <p>Selected engineering notes, mostly in Korean.</p>
-      {% assign writing_slugs = '번역-go-style-decision-2|golang-비동기-패턴-pipeline-패턴|chromium-chromium의-빌드|point-mixup' | split: '|' %}
+      <p>Selected engineering notes in English.</p>
       <ul class="front-writing-list">
-        {% for slug in writing_slugs %}
-          {% capture post_path %}/posts/{{ slug | url_encode }}/{% endcapture %}
-          {% assign post = site.posts | where: 'url', post_path | first %}
-          {% if post %}
-            <li><a href="{{ post.url | relative_url }}" lang="ko">{{ post.title | escape }}</a><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time></li>
-          {% endif %}
-        {% endfor %}
+        <li><a href="{{ '/writing/go-style-decisions/' | relative_url }}">Go Style Decisions</a><time datetime="2023-07">Jul 2023</time></li>
+        <li><a href="{{ '/writing/go-pipeline-pattern/' | relative_url }}">The Pipeline Pattern in Go</a><time datetime="2023-05">May 2023</time></li>
+        <li><a href="{{ '/writing/building-chromium/' | relative_url }}">Building Chromium</a><time datetime="2021-12">Dec 2021</time></li>
+        <li><a href="{{ '/writing/pointmixup/' | relative_url }}">Reading Notes: PointMixup</a><time datetime="2021-09">Sep 2021</time></li>
       </ul>
       <p><a href="{{ '/archives/' | relative_url }}">All posts</a></p>
     </section>
