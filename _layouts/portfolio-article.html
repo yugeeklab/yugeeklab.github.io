@@ -4,14 +4,21 @@ layout: portfolio
 <article class="portfolio-article">
   <header>
     <h1>{{ page.title | escape }}</h1>
-    {% if page.date or page.translation_of %}
+    {% assign article_date = page.date %}
+    {% assign english = nil %}
+    {% if page.translation_of %}
+      {% assign original = site.posts | where: 'url', page.translation_of | first %}
+      {% assign article_date = original.date | default: article_date %}
+    {% elsif page.collection == 'posts' %}
+      {% assign english = site.pages | where: 'translation_of', page.url | first %}
+    {% endif %}
+    {% if article_date or page.translation_of or english %}
       <p class="portfolio-article-meta">
-        {% if page.date %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>{% endif %}
+        {% if article_date %}<time datetime="{{ article_date | date_to_xmlschema }}">{{ article_date | date: '%b %-d, %Y' }}</time>{% endif %}
         {% if page.translation_of %}
-          <a href="{{ page.translation_of | relative_url }}" hreflang="ko">Original Korean</a>
-        {% elsif page.collection == 'posts' %}
-          {% assign english = site.pages | where: 'translation_of', page.url | first %}
-          {% if english %}<a href="{{ english.url | relative_url }}" hreflang="en">English version</a>{% endif %}
+          <a class="portfolio-language" href="{{ page.translation_of | relative_url }}" hreflang="ko">Korean</a>
+        {% elsif english %}
+          <a class="portfolio-language" href="{{ english.url | relative_url }}" hreflang="en">English</a>
         {% endif %}
       </p>
     {% endif %}

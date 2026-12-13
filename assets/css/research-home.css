@@ -304,3 +304,10 @@
 .portfolio-prose .highlight :is(.s, .s1, .s2, .se) { color: #126440; }
 .portfolio-prose .highlight :is(.m, .mi, .mf) { color: #10549d; }
 .portfolio-prose mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+
+.portfolio-language {
+  border: 1px solid #d9dfe6;
+  border-radius: .2rem;
+  padding: 0 .4rem;
+  line-height: 1.45;
+}

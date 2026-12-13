@@ -1,8 +1,11 @@
 <ul class="front-writing-list">
-  {% for entry in site.data.portfolio_writing %}
-    <li>
-      <a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a>
-      <time datetime="{{ entry.published | date: '%Y-%m-%d' }}">{{ entry.published | date: '%b %Y' }}</time>
-    </li>
+  {% for original in site.posts %}
+    {% assign english = site.pages | where: 'translation_of', original.url | first %}
+    {% if english %}
+      <li>
+        <a href="{{ english.url | relative_url }}">{{ english.title | escape }}</a>
+        <time datetime="{{ original.date | date: '%Y-%m-%d' }}">{{ original.date | date: '%b %Y' }}</time>
+      </li>
+    {% endif %}
   {% endfor %}
 </ul>
