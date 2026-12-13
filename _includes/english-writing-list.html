@@ -1,7 +1,9 @@
+{% assign unlisted_writing = '/writing/first-post/|/writing/why-i-started-writing/' | split: '|' %}
 <ul class="front-writing-list">
   {% for original in site.posts %}
     {% assign english = site.pages | where: 'translation_of', original.url | first %}
     {% if english %}
+      {% if unlisted_writing contains english.url %}{% continue %}{% endif %}
       <li>
         <a href="{{ english.url | relative_url }}">{{ english.title | escape }}</a>
         <time datetime="{{ original.date | date: '%Y-%m-%d' }}">{{ original.date | date: '%b %Y' }}</time>
