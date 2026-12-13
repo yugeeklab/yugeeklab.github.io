@@ -25,7 +25,7 @@ $$
 d_{\mathrm{EMD}}(X,Y) = \frac{1}{N}\sum_{i=1}^{N}\lVert x_i-y_{\phi^*(i)} \rVert_2.
 $$
 
-Then, rather than selecting a subset of points, we move every point partway toward its match. With \(\lambda\) between zero and one:
+Then, rather than selecting a subset of points, we move every point partway toward its match. With $\lambda$ between zero and one:
 
 $$
 S^{(\lambda)} =
