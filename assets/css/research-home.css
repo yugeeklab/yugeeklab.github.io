@@ -88,9 +88,19 @@
   margin-top: 20px;
 }
 
-.front-project--text {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 610px;
+.front-project-preview {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 196px;
+  padding: 5px;
+  border: 1px solid #dde4e9;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.front-project-preview:hover {
+  border-color: #165b9e;
 }
 
 .front-project-image {
