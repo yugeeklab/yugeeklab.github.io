@@ -7,7 +7,9 @@ order: 4
 
 I’m Taeseong Yu, a software engineer at NAVER working on machine learning systems. My work spans model evaluation and serving. Previously, I built database platform tooling at Kakao.
 
-I’m interested in using large language models for long-horizon robot planning. In [OOMWOO: Cleaning While Mapping](https://github.com/yugeeklab/oomwoo-clean-and-map), I built a ROS 2 / Gazebo planner and automated evaluation for a robot that starts cleaning as it builds its map.
+My [research drafts]({{ '/' | relative_url }}#research) cover recommendation model serving and agentic experimentation.
+
+I’m also interested in using large language models for long-horizon robot planning. In [Cleaning While Mapping for OOMWOO](https://github.com/yugeeklab/oomwoo-clean-and-map), I built and tested a ROS 2 / Gazebo planner that starts cleaning as it builds a map. My implementation lives in a separate repository and is [listed upstream](https://github.com/makerspet/oomwoo/blob/main/contributions/clean-and-map/yugeeklab/README.md).
 
 I studied Software Convergence at Kyung Hee University.
 
