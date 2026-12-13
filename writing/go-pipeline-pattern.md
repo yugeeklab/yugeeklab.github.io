@@ -1,7 +1,6 @@
 ---
-layout: page
+layout: portfolio-article
 title: 'A Simple Pipeline Pattern in Go'
-dynamic_title: true
 permalink: /writing/go-pipeline-pattern/
 translation_of: /posts/golang-%EB%B9%84%EB%8F%99%EA%B8%B0-%ED%8C%A8%ED%84%B4-pipeline-%ED%8C%A8%ED%84%B4/
 ---

@@ -1,5 +1,6 @@
 ---
 title: About
+layout: portfolio-article
 icon: fas fa-info
 order: 4
 ---

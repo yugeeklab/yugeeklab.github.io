@@ -1,0 +1,26 @@
+---
+layout: portfolio
+title: Writing
+permalink: /writing/
+---
+<header class="portfolio-page-heading">
+  <h1>Writing</h1>
+  <p>Engineering notes on programming, systems, and machine learning.</p>
+</header>
+
+<section class="front-section" aria-labelledby="english-writing">
+  <h2 id="english-writing">English editions</h2>
+  {% include english-writing-list.html %}
+</section>
+
+<section class="front-section" aria-labelledby="korean-writing">
+  <h2 id="korean-writing">Korean originals</h2>
+  <ul class="front-writing-list">
+    {% for post in site.posts %}
+      <li>
+        <a href="{{ post.url | relative_url }}" lang="ko">{{ post.title | escape }}</a>
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

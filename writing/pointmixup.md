@@ -1,7 +1,6 @@
 ---
-layout: page
+layout: portfolio-article
 title: 'Reading Notes: PointMixup for Point Clouds'
-dynamic_title: true
 math: true
 permalink: /writing/pointmixup/
 translation_of: /posts/point-mixup/

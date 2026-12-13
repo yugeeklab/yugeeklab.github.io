@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="icon" href="{{ '/assets/img/favicons/favicon.ico' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/research-home.css' | relative_url }}">
+  {% if page.math %}
+    <script>
+      window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']]}};
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  {% endif %}
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="{{ '/' | relative_url }}">{{ site.social.name | escape }}</a><span aria-hidden="true">/</span>
+      <a href="{{ '/writing/' | relative_url }}"{% if page.url == '/writing/' %} aria-current="page"{% endif %}>Writing</a>
+    </nav>
+    {{ content }}
+  </main>
+</body>
+</html>

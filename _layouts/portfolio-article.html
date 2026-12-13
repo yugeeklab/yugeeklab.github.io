@@ -1,0 +1,30 @@
+---
+layout: portfolio
+---
+<article class="portfolio-article">
+  <header>
+    <h1>{{ page.title | escape }}</h1>
+    {% if page.date or page.translation_of %}
+      <p class="portfolio-article-meta">
+        {% if page.date %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>{% endif %}
+        {% if page.translation_of %}
+          <a href="{{ page.translation_of | relative_url }}" hreflang="ko">Original Korean</a>
+        {% elsif page.collection == 'posts' %}
+          {% assign english = site.pages | where: 'translation_of', page.url | first %}
+          {% if english %}<a href="{{ english.url | relative_url }}" hreflang="en">English version</a>{% endif %}
+        {% endif %}
+      </p>
+    {% endif %}
+  </header>
+
+  <div class="portfolio-prose">
+    {{ content }}
+  </div>
+
+  {% if page.collection == 'posts' %}
+    {% assign lic = site.data.locales[site.lang].copyright.license %}
+    {% if lic.link %}
+      <footer class="portfolio-article-meta"><a href="{{ lic.link }}">{{ lic.name | escape }}</a></footer>
+    {% endif %}
+  {% endif %}
+</article>

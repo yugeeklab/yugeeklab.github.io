@@ -39,7 +39,7 @@ Makefile을 사용하면 make 명령어를 이용해 빌드할 수 있다.
 
 CmakeLists를 사용하면 Makefile을 만들 수 있다.
 
-![](https://modoocode.com/img/cpp/19.2.1.png)
+![CMake와 Make의 빌드 관계를 보여주는 그림](https://modoocode.com/img/cpp/19.2.1.png)
 
 > 이 때 ninja가 Makefile을 대체하고
 >
@@ -49,7 +49,7 @@ CmakeLists를 사용하면 Makefile을 만들 수 있다.
 
 ## 빌드 시스템이 필요한 이유
 
-![](https://t1.daumcdn.net/cfile/tistory/236F9B4D56E5904C37)
+![소스 파일과 오브젝트 파일의 의존 관계를 보여주는 예](https://t1.daumcdn.net/cfile/tistory/236F9B4D56E5904C37)
 
 위의 예시를 보면서 설명하겠다.
 

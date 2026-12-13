@@ -1,7 +1,6 @@
 ---
-layout: page
+layout: portfolio-article
 title: 'Go Style Decisions: Repetition and Comments'
-dynamic_title: true
 permalink: /writing/go-style-decisions/
 translation_of: /posts/%EB%B2%88%EC%97%AD-go-style-decision-2/
 ---

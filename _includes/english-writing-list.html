@@ -1,0 +1,8 @@
+<ul class="front-writing-list">
+  {% for entry in site.data.portfolio_writing %}
+    <li>
+      <a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a>
+      <time datetime="{{ entry.published | date: '%Y-%m-%d' }}">{{ entry.published | date: '%b %Y' }}</time>
+    </li>
+  {% endfor %}
+</ul>

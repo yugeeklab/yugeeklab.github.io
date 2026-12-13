@@ -1,7 +1,6 @@
 ---
-layout: page
+layout: portfolio-article
 title: 'Building Chromium: What GN and Ninja Do'
-dynamic_title: true
 permalink: /writing/building-chromium/
 translation_of: /posts/chromium-chromium%EC%9D%98-%EB%B9%8C%EB%93%9C/
 ---
