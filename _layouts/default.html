@@ -3,6 +3,9 @@ layout: compress
 # Default layout
 ---
 
+{% if page.layout == 'home' and page.url == '/' %}
+  {% include research-home.html %}
+{% else %}
 <!DOCTYPE html>
 
 {% capture prefer_mode %}
@@ -65,3 +68,4 @@ layout: compress
   </body>
 
 </html>
+{% endif %}

@@ -1,36 +1,63 @@
-<div class="research-home">
-  <header class="research-intro">
-    <p class="research-kicker">Research &amp; Engineering</p>
-    <h1>Taeseong Yu</h1>
-    <p class="research-lede">I’m a software engineer at NAVER working on machine learning systems. I’m interested in how robots use past observations to decide what to do next, and how we can test whether they use the right evidence.</p>
-    <ul class="research-links" aria-label="Profile links">
-      <li><a href="https://github.com/{{ site.github.username }}">GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/taeseong-yu-852468242/">LinkedIn</a></li>
-      <li><a href="{{ '/about/' | relative_url }}">About</a></li>
-      <li><a href="#writing">Engineering Notes</a></li>
-    </ul>
-  </header>
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="icon" href="{{ '/assets/img/favicons/favicon.ico' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/research-home.css' | relative_url }}">
+</head>
+<body class="research-front">
+  <main class="front-main">
+    <header class="front-intro">
+      <div class="front-intro-copy">
+        <h1>{{ site.social.name | escape }}</h1>
+        <p>I’m a software engineer at NAVER working on machine learning evaluation and serving. Previously, I worked on database infrastructure at Kakao. I studied Software Convergence at Kyung Hee University.</p>
+        <nav class="front-links" aria-label="Profile links">
+          <a href="mailto:{{ site.social.email }}">Email</a><span aria-hidden="true">/</span>
+          <a href="https://github.com/{{ site.github.username }}">GitHub</a><span aria-hidden="true">/</span>
+          <a href="https://www.linkedin.com/in/taeseong-yu-852468242/">LinkedIn</a><span aria-hidden="true">/</span>
+          <a href="{{ '/about/' | relative_url }}">About</a><span aria-hidden="true">/</span>
+          <a href="#writing">Writing</a>
+        </nav>
+      </div>
+      <img class="front-portrait" src="{{ '/assets/img/avatar/avatar.png' | relative_url }}" alt="" width="128" height="128">
+    </header>
 
-  <section class="research-section" aria-labelledby="research-interests">
-    <h2 id="research-interests">Research Interests</h2>
-    <ul class="research-topics">
-      <li><strong>Robot learning:</strong> vision–language–action models, visual memory, and long-horizon behavior.</li>
-      <li><strong>Evaluation:</strong> reproducible simulation and controlled tests of what robot policies rely on.</li>
-    </ul>
-  </section>
+    <section class="front-section" aria-labelledby="research">
+      <h2 id="research">Research</h2>
+      <p>I’m interested in robot learning, especially how vision–language–action models use visual memory to make decisions over long horizons. I like building reproducible simulation tests that reveal whether a policy is using the right evidence.</p>
 
-  <section class="research-section" aria-labelledby="selected-projects">
-    <h2 id="selected-projects">Selected Project</h2>
-    <article class="research-project">
-      <p class="research-kicker">Open source · ROS 2 / Gazebo</p>
-      <h3>OOMWOO: Cleaning While Mapping</h3>
-      <p>I built a simulator-tested planner that starts cleaning without a prior map and updates its path as it discovers more floor space. Automated checks score both floor coverage and map completeness.</p>
-      <p><strong>92.8–96.7% final floor coverage</strong> across five starting poses in one simulated living room. The report also documents where path efficiency and low obstacles remain a problem.</p>
-      <ul class="research-links" aria-label="OOMWOO project links">
-        <li><a href="https://github.com/yugeeklab/oomwoo-clean-and-map">Code</a></li>
-        <li><a href="https://github.com/yugeeklab/oomwoo-clean-and-map#where-it-stands">Results</a></li>
-        <li><a href="https://github.com/makerspet/oomwoo/pull/73">Upstream contribution</a></li>
+      <article class="front-project">
+        <img class="front-project-image" src="{{ '/assets/img/research/oomwoo-coverage.png' | relative_url }}" alt="Coverage and map output from the OOMWOO living-room simulation" width="352" height="345">
+        <div>
+          <h3><a href="https://github.com/yugeeklab/oomwoo-clean-and-map">OOMWOO: Cleaning While Mapping</a></h3>
+          <p class="front-project-meta">Open-source project · ROS 2 / Gazebo</p>
+          <p>A planner that starts cleaning without a prior map and replans as it discovers more floor space. Automated scoring measured <strong>92.8–96.7% final coverage</strong> across five starting poses in one simulated living room.</p>
+          <div class="front-links">
+            <a href="https://github.com/yugeeklab/oomwoo-clean-and-map">Code</a><span aria-hidden="true">/</span>
+            <a href="https://github.com/yugeeklab/oomwoo-clean-and-map#where-it-stands">Results</a><span aria-hidden="true">/</span>
+            <a href="https://github.com/makerspet/oomwoo/pull/73">Upstream contribution</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="front-section front-writing" aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <p>Selected engineering notes, mostly in Korean.</p>
+      {% assign writing_slugs = '번역-go-style-decision-2|golang-비동기-패턴-pipeline-패턴|chromium-chromium의-빌드|point-mixup' | split: '|' %}
+      <ul class="front-writing-list">
+        {% for slug in writing_slugs %}
+          {% capture post_path %}/posts/{{ slug | url_encode }}/{% endcapture %}
+          {% assign post = site.posts | where: 'url', post_path | first %}
+          {% if post %}
+            <li><a href="{{ post.url | relative_url }}" lang="ko">{{ post.title | escape }}</a><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time></li>
+          {% endif %}
+        {% endfor %}
       </ul>
-    </article>
-  </section>
-</div>
+      <p><a href="{{ '/archives/' | relative_url }}">All posts</a></p>
+    </section>
+  </main>
+</body>
+</html>
