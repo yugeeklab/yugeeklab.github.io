@@ -1,0 +1,8 @@
+<ul class="front-writing-list">
+  {% for post in site.posts %}
+    <li>
+      <a href="{{ post.url | relative_url }}" lang="ko">{{ post.title | escape }}</a>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
+    </li>
+  {% endfor %}
+</ul>
