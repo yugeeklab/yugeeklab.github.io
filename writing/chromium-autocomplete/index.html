@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Improving Datalist Text Matching in Chromium | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Improving Datalist Text Matching in Chromium" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/chromium-autocomplete/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/chromium-autocomplete/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-26T15:44:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Improving Datalist Text Matching in Chromium" />
+<script type="application/ld+json">
+{"headline":"Improving Datalist Text Matching in Chromium","dateModified":"2021-09-26T15:44:00+09:00","datePublished":"2021-09-26T15:44:00+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/chromium-autocomplete/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/chromium-autocomplete/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Improving Datalist Text Matching in Chromium</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-26T15:44:00+09:00">Sep 26, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/chromium-autocomplete-issue/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>The first Chromium issue I fixed was about the suggestions in an HTML <code class="language-plaintext highlighter-rouge">&lt;datalist&gt;</code>. The reporter supplied labels such as “Hozelock 10m Mini Auto Reel” and “Hozelock Auto Reel 40m.” Typing “hozelock” showed all four options and “hozelock auto” showed three, but “40m auto reel” and “autoreel” showed none.</p>
+
+<p><img src="/assets/img/2021-09-26-chromium-autocomplete-issue/image-20210926154849732.png" alt="The issue reporter’s datalist example" /></p>
+
+<h2 id="finding-the-implementation">Finding the implementation</h2>
+
+<p>The issue did not point to a file. I searched <a href="https://source.chromium.org/chromium/chromium/src">Chromium Code Search</a> for <code class="language-plaintext highlighter-rouge">datalist</code>, focused on C++ results, and found <code class="language-plaintext highlighter-rouge">HTMLInputElement::FilteredDataListOptions()</code>. A temporary log confirmed that the reported example passed through the method.</p>
+
+<h2 id="making-the-patch">Making the patch</h2>
+
+<p>My first approach normalized the label and matched each search term independently. It handled reordered words, but review caught an important regression: an empty query should show every suggestion. The reviewer also pointed me to the existing <code class="language-plaintext highlighter-rouge">WordBreakIterator</code>. I read its callers and revised the patch to use it instead of implementing word handling from scratch. I added a GoogleTest case based on the reporter’s example. The patch was merged.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

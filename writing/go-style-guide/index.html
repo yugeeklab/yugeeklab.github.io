@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Go Style Guide, Part 1: Clarity and Simplicity | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Go Style Guide, Part 1: Clarity and Simplicity" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/go-style-guide/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/go-style-guide/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-06-04T16:24:06+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Go Style Guide, Part 1: Clarity and Simplicity" />
+<script type="application/ld+json">
+{"headline":"Go Style Guide, Part 1: Clarity and Simplicity","dateModified":"2023-06-04T16:24:06+09:00","datePublished":"2023-06-04T16:24:06+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/go-style-guide/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/go-style-guide/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Go Style Guide, Part 1: Clarity and Simplicity</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2023-06-04T16:24:06+09:00">Jun 4, 2023</time>
+        
+          <a class="portfolio-language" href="/posts/%EB%B2%88%EC%97%AD-go-style-guide/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>These notes adapt the opening sections of <a href="https://google.github.io/styleguide/go/guide">Google’s Go Style Guide</a>. The guide puts clarity and simplicity first, followed by concision, maintainability, and consistency.</p>
+
+<h2 id="make-both-the-purpose-and-the-rationale-clear">Make both the purpose and the rationale clear</h2>
+
+<p>A reader needs to know what the code does and why it does it that way. Start with names and structure: rename a vague value, separate distinct steps, or extract a cohesive operation. A useful function name can do more than a paragraph of comments.</p>
+
+<p>Explain the reason when a constraint would not be obvious. A closure may depend on how a value was captured, or a permission check may distinguish a caller from the user they represent. Use a comment to record why an apparently simpler solution would break a requirement, rather than to narrate the next line. Public APIs benefit from documentation and runnable examples when callers need to use them in a particular way. For example, the <a href="https://pkg.go.dev/sort#pkg-examples"><code class="language-plaintext highlighter-rouge">sort</code> package examples</a> double as tests, and <a href="https://pkg.go.dev/strings#Cut"><code class="language-plaintext highlighter-rouge">strings.Cut</code></a> provides both parts and a found flag directly at the call site.</p>
+
+<h2 id="choose-the-smallest-design-that-serves-the-reader">Choose the smallest design that serves the reader</h2>
+
+<p>Prefer code that reads in execution order and makes values, decisions, errors, and test failures easy to follow. A library may reasonably absorb some complexity to keep common calls simple. Conversely, an explicit step in the caller can be less surprising than a new abstraction. If a measured performance need justifies reusing a buffer throughout a goroutine’s lifetime, document the reason and test the expectations that callers rely on.</p>
+
+<p>Try language features first: a loop, struct, slice, map, or channel may already express the idea. Then look at the standard library and dependencies already in use. A <code class="language-plaintext highlighter-rouge">map[string]bool</code> may be enough for a membership check. If a test needs to change a configured value, setting it directly is simpler than simulating command-line parsing; exercise the flags or a subprocess when the command-line interface is what needs testing.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>(Chromium) Test | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="(Chromium) Test" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="Chromium의 이슈를 지금까지 3개 해결했다. 그리고 3개의 이슈 모두 테스트 파일을 작성했다. 이 글에서는 Chromium의 이슈를 해결하면서 경험한 Test 파일 작성에 대해 쓰겠다." />
+<meta property="og:description" content="Chromium의 이슈를 지금까지 3개 해결했다. 그리고 3개의 이슈 모두 테스트 파일을 작성했다. 이 글에서는 Chromium의 이슈를 해결하면서 경험한 Test 파일 작성에 대해 쓰겠다." />
+<link rel="canonical" href="https://yugeeklab.github.io/posts/chromium-test/" />
+<meta property="og:url" content="https://yugeeklab.github.io/posts/chromium-test/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-19T23:11:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="(Chromium) Test" />
+<script type="application/ld+json">
+{"headline":"(Chromium) Test","dateModified":"2021-09-20T00:03:37+09:00","datePublished":"2021-09-19T23:11:00+09:00","description":"Chromium의 이슈를 지금까지 3개 해결했다. 그리고 3개의 이슈 모두 테스트 파일을 작성했다. 이 글에서는 Chromium의 이슈를 해결하면서 경험한 Test 파일 작성에 대해 쓰겠다.","url":"https://yugeeklab.github.io/posts/chromium-test/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/posts/chromium-test/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>(Chromium) Test</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-19T23:11:00+09:00">Sep 19, 2021</time>
+        
+          <a class="portfolio-language" href="/writing/testing-chromium/" hreflang="en">English</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>Chromium의 이슈를 지금까지 3개 해결했다. 그리고 3개의 이슈 모두 테스트 파일을 작성했다. 이 글에서는 Chromium의 이슈를 해결하면서 경험한 Test 파일 작성에 대해 쓰겠다.</p>
+
+<h1 id="test-파일을-언제-작성할까">Test 파일을 언제 작성할까?</h1>
+
+<dl>
+  <dt>패치를 올렸는데 리뷰어가 테스트 파일도 같이 올려달라고 한다. Test 파일을 언제 작성하는 건가?</dt>
+  <dd>기능을 추가했거나 원래 있던 기능을 변경했을 때 테스트 파일을 수정하거나 새로 작성한다. 혹시 테스트 파일을 작성해야할지 말지 모르겠다면 일단 패치를 올리고 리뷰를 받아보자. 그럼 테스트 파일이 필요한 패치라면 테스트 파일을 추가해달라고 할 것이다.(물론 처음부터 작성해주면 좋다.)</dd>
+</dl>
+
+<h1 id="어떤-test-파일을-수정해야하나">어떤 Test 파일을 수정해야하나?</h1>
+
+<dl>
+  <dt>그래 Test 파일을 수정해야 한다는 것은 알겠다. 그럼 어떤 테스트 파일을 수정해야하나? 테스트 파일이 너무 많은데?</dt>
+  <dd>솔직히 잘 모르겠다. 나같은 경우 크로미엄 소스코드를 볼 수 있는 사이트를 접속해서 변경한 함수를 검색해보거나, 이전에 해결된 패치 중 비슷한 부분을 수정한 패치를 검색해본다. 그럼 대략적으로 무엇을 수정해야할지 알 수 있다. 그래도 어떤 테스트 파일을 작성해야할지 모르겠다면 리뷰어에게 물어보자.</dd>
+</dl>
+
+<h1 id="어떻게-test-파일을-수정할까">어떻게 Test 파일을 수정할까?</h1>
+
+<p>어떤 Test 파일을 수정할지 또는 추가할지 정했다면 어떻게 수정할지를 생각해보자. Test 파일은 종류가 많다.</p>
+
+<h2 id="unit-tests">Unit Tests</h2>
+
+<p>먼저 유닛 테스트다. 모든 Unit Tests가 C++로 작성되는지는 모르겠지만 내가 경험한 것은 C++로 작성되었다. <a href="https://github.com/google/googletest">gtest</a> 프레임워크를 사용한다. 앞에 g가 붙은 것으로 봐서 Google이 만든 것 같다.</p>
+
+<h3 id="빌드하기">빌드하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">autoninja -C out/Default blink_unittests</code></p>
+
+<h3 id="실행하기">실행하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">out/Default/blink_unittests --gtest_filter='Foo*'</code></p>
+
+<h3 id="작성법">작성법</h3>
+
+<p>이 <a href="https://github.com/google/googletest/blob/master/docs/primer.md#simple-tests">글</a>에 잘 설명되어 있다.</p>
+
+<h2 id="web-tests">Web Tests</h2>
+
+<p>다음 <a href="https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/testing/web_tests.md">링크</a>를 참조하세요.</p>
+
+<h3 id="빌드하기-1">빌드하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">autoninja -C out/Default blink_tests</code></p>
+
+<h3 id="실행하기-1">실행하기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">third_party/blink/tools/run_web_tests.py -t Default</code></p>
+
+<h3 id="초기-expected-파일-생성하기">초기 expected 파일 생성하기</h3>
+
+<h3 id="작성법-1">작성법</h3>
+
+<p>Web Tests의 경우 종류가 많다. 보다 자세한 내용은 <a href="https://source.chromium.org/chromium/chromium/src/+/main:docs/testing/writing_web_tests.md">여기서</a> 확인이 가능하다.</p>
+
+<h4 id="javascript-tests">JavaScript Tests</h4>
+
+<p>js로 된 테스트 파일을 수정하거나 작성하려고 하면 아래 두가지 타입을 발견하게 될 것이다.</p>
+
+<h5 id="legacy-js-test">Legacy js-test</h5>
+
+<p>js-test는 아래와 같은 script를 import하는 것으로 시작한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">&lt;script src="../resources/js-test.js"&gt;&lt;/script&gt;</code></p>
+
+<p>하지만 js-test는 오래된 것이다. 나같은 경우 리뷰어가 js-test 파일을 아래에서 설명할 test harness로 바꿔주면 고맙겠다고 말했다.</p>
+
+<h5 id="test-harness">Test Harness</h5>
+
+<p>test harness는 아래와 같은 script를 import하는 것으로 시작한다.</p>
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre></td><td class="rouge-code"><pre><span class="o">&lt;</span><span class="nx">script</span> <span class="nx">src</span><span class="o">=</span><span class="dl">"</span><span class="s2">../resources/testharness.js</span><span class="dl">"</span><span class="o">&gt;&lt;</span><span class="sr">/script</span><span class="err">&gt;
+</span><span class="o">&lt;</span><span class="nx">script</span> <span class="nx">src</span><span class="o">=</span><span class="dl">"</span><span class="s2">../resources/testharnessreport.js</span><span class="dl">"</span><span class="o">&gt;&lt;</span><span class="sr">/script</span><span class="err">&gt;
+</span></pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>그리고 아래와 같이 3개 타입의 테스트를 작성할 수 있다.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+</pre></td><td class="rouge-code"><pre><span class="o">&lt;</span><span class="nx">script</span><span class="o">&gt;</span>
+<span class="c1">// Synchronous test example.</span>
+<span class="nx">test</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">value</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+    <span class="nx">assert_true</span><span class="p">(</span><span class="nx">value</span><span class="p">,</span> <span class="dl">'</span><span class="s1">true literal</span><span class="dl">'</span><span class="p">);</span>  
+    <span class="nx">assert_equals</span><span class="p">(</span><span class="nx">value</span><span class="p">.</span><span class="nx">toString</span><span class="p">(),</span> <span class="dl">'</span><span class="s1">true</span><span class="dl">'</span><span class="p">,</span> <span class="dl">'</span><span class="s1">the string representation of true</span><span class="dl">'</span><span class="p">);</span> <span class="p">},</span> <span class="dl">'</span><span class="s1">The literal true in a synchronous test case</span><span class="dl">'</span><span class="p">);</span>
+<span class="c1">// Asynchronous test example.</span>
+<span class="nx">async_test</span><span class="p">(</span><span class="nx">t</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">originallyTrue</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+    <span class="nx">setTimeout</span><span class="p">(</span><span class="nx">t</span><span class="p">.</span><span class="nx">step_func_done</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="nx">assert_equals</span><span class="p">(</span><span class="nx">originallyTrue</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>
+    <span class="p">}),</span> <span class="mi">0</span><span class="p">);</span> <span class="p">},</span> <span class="dl">'</span><span class="s1">The literal true in a setTimeout callback</span><span class="dl">'</span><span class="p">);</span>
+<span class="c1">// Promise test example.</span>
+<span class="nx">promise_test</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="k">new</span> <span class="nb">Promise</span><span class="p">((</span><span class="nx">resolve</span><span class="p">,</span> <span class="nx">reject</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="nx">resolve</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+    <span class="p">}).</span><span class="nx">then</span><span class="p">(</span><span class="nx">value</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="nx">assert_true</span><span class="p">(</span><span class="nx">value</span><span class="p">);</span>
+    <span class="p">});</span> <span class="p">},</span> <span class="dl">'</span><span class="s1">The literal true used to resolve a Promise</span><span class="dl">'</span><span class="p">);</span>
+<span class="o">&lt;</span><span class="sr">/script</span><span class="err">&gt;
+</span></pre></td></tr></tbody></table></code></pre></div></div>
+
+<h4 id="reference-tests">Reference Tests</h4>
+
+<p>html 파일과 html 파일을 픽셀 단위로 비교한다.</p>
+
+<h4 id="pixel-tests">Pixel Tests</h4>
+
+<p>html 파일이 생성한 픽셀을 png 파일과 비교한다. Pixel Tests는 플랫폼별로 달라질 수 있기에 플랫폼 별로 png파일을 생성할 필요가 있다.</p>
+
+<h4 id="text-tests">Text Tests</h4>
+
+<p>Text Tests도 세가지 종류가 있다.</p>
+
+<dl>
+  <dt>Layout tree test</dt>
+  <dd>Layout tree를 검사한다. Layout tree test의 경우 플랫폼 별로 결과가 달라질 수 있기에 플랫폼 별로 *-expected.txt 파일을 생성해야한다.</dd>
+  <dt>Text dump test</dt>
+  <dd>메인 프레임의 text contents를 검사한다.</dd>
+  <dt>Markup dump test</dt>
+  <dd>메인 프레임의 Dom을 검사한다.</dd>
+</dl>
+
+<h4 id="audio-tests">Audio Tests</h4>
+
+<p>*-expected.wav 파일과 생성된 오디오를 비교힌다.</p>
+
+
+  </div>
+
+  
+    
+    
+      <footer class="portfolio-article-meta"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+    
+  
+</article>
+
+  </main>
+</body>
+</html>

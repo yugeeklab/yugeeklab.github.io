@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Reading Notes: Classifying Point Clouds with PointNet | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Reading Notes: Classifying Point Clouds with PointNet" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/classifying-point-clouds/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/classifying-point-clouds/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-19T23:11:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Reading Notes: Classifying Point Clouds with PointNet" />
+<script type="application/ld+json">
+{"headline":"Reading Notes: Classifying Point Clouds with PointNet","dateModified":"2021-09-19T23:11:00+09:00","datePublished":"2021-09-19T23:11:00+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/classifying-point-clouds/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/classifying-point-clouds/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+    <script>
+      window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']]}};
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Reading Notes: Classifying Point Clouds with PointNet</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-19T23:11:00+09:00">Sep 19, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/classification-cloud-point/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>I wanted to understand how a neural network could take an unordered point cloud directly as input. These notes focus on the classification side of <a href="https://arxiv.org/abs/1612.00593">PointNet</a>, which also supports segmentation.</p>
+
+<h2 id="the-classification-task">The classification task</h2>
+
+<p>PointNet evaluates classification on <a href="https://modelnet.cs.princeton.edu/">ModelNet40</a>, a collection of CAD models grouped into 40 categories. It uses 9,843 training models and 2,468 test models. The input positions are XYZ points sampled from mesh surfaces, without color. The ground truth is the model’s object category, and the classifier outputs one score per category.</p>
+
+<p>Accuracy is the fraction of predictions that are correct. For binary classification:</p>
+
+\[\frac{TP+TN}{TP+TN+FP+FN}.\]
+
+<p>The multiclass version is the same idea: divide the number of correct predictions by the total number of examples. Cross-entropy is a common classification loss.</p>
+
+<h2 id="what-makes-point-clouds-different">What makes point clouds different?</h2>
+
+<ul>
+  <li><strong>No defined order.</strong> Unlike time samples in an audio signal, point-cloud points can be shuffled without changing the object.</li>
+  <li><strong>Local geometry matters.</strong> A single point usually tells us little. Its neighbors can reveal a surface, edge, or part.</li>
+  <li><strong>Pose does not change identity.</strong> Rotating or translating a chair does not change its category, so a useful classifier needs some robustness to those changes.</li>
+</ul>
+
+<h2 id="how-pointnet-handles-those-properties">How PointNet handles those properties</h2>
+
+<p><img src="https://stanford.edu/~rqi/pointnet/images/pointnet.jpg" alt="PointNet architecture with shared pointwise layers, max pooling, and classification and segmentation heads" /></p>
+
+<p><em>Figure from the <a href="https://stanford.edu/~rqi/pointnet/">PointNet project</a>.</em></p>
+
+<p><strong>Symmetric aggregation.</strong> A symmetric operation does not depend on input order. PointNet applies a shared transformation to each point, then uses max pooling across the points to produce a global feature. Shuffling the points does not change that feature.</p>
+
+<p><strong>Local and global features.</strong> Classification can use the global feature to assign one label to the entire set. Segmentation combines each point’s own feature with the global feature to make a prediction for that point.</p>
+
+<p><strong>Learned alignment.</strong> PointNet predicts a transformation for the input coordinates and another for intermediate features. The feature transform adds a regularizer that encourages its matrix to be close to orthogonal:</p>
+
+\[L_{\mathrm{reg}} = \left\lVert I-AA^T \right\rVert_F^2.\]
+
+<p>This encourages $AA^T$ to be close to the identity. Orthogonal transforms preserve lengths and angles, so this constrains an otherwise flexible feature transform.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

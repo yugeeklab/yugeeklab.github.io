@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>A Simple Pipeline Pattern in Go | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="A Simple Pipeline Pattern in Go" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/go-pipeline-pattern/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/go-pipeline-pattern/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="A Simple Pipeline Pattern in Go" />
+<script type="application/ld+json">
+{"headline":"A Simple Pipeline Pattern in Go","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/go-pipeline-pattern/","@type":"WebPage","@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>A Simple Pipeline Pattern in Go</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2023-05-20T23:04:43+09:00">May 20, 2023</time>
+        
+          <a class="portfolio-language" href="/posts/golang-%EB%B9%84%EB%8F%99%EA%B8%B0-%ED%8C%A8%ED%84%B4-pipeline-%ED%8C%A8%ED%84%B4/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>A pipeline connects several stages through channels. Each stage receives a value, applies a function, and hands the result to the next stage. In this example, five stages each add one, so inputs from 0 through 4 become 5 through 9.</p>
+
+<div class="language-go highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+</pre></td><td class="rouge-code"><pre><span class="k">package</span> <span class="n">main</span>
+
+<span class="k">import</span> <span class="s">"fmt"</span>
+
+<span class="k">func</span> <span class="n">worker</span><span class="p">(</span><span class="n">in</span> <span class="o">&lt;-</span><span class="k">chan</span> <span class="kt">int</span><span class="p">,</span> <span class="n">transform</span> <span class="k">func</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span> <span class="kt">int</span><span class="p">)</span> <span class="o">&lt;-</span><span class="k">chan</span> <span class="kt">int</span> <span class="p">{</span>
+	<span class="n">out</span> <span class="o">:=</span> <span class="nb">make</span><span class="p">(</span><span class="k">chan</span> <span class="kt">int</span><span class="p">)</span>
+	<span class="k">go</span> <span class="k">func</span><span class="p">()</span> <span class="p">{</span>
+		<span class="k">defer</span> <span class="nb">close</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">value</span> <span class="o">:=</span> <span class="k">range</span> <span class="n">in</span> <span class="p">{</span>
+			<span class="n">out</span> <span class="o">&lt;-</span> <span class="n">transform</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+		<span class="p">}</span>
+	<span class="p">}()</span>
+	<span class="k">return</span> <span class="n">out</span>
+<span class="p">}</span>
+
+<span class="k">func</span> <span class="n">run</span><span class="p">(</span><span class="n">in</span> <span class="o">&lt;-</span><span class="k">chan</span> <span class="kt">int</span><span class="p">)</span> <span class="o">&lt;-</span><span class="k">chan</span> <span class="kt">int</span> <span class="p">{</span>
+	<span class="n">out</span> <span class="o">:=</span> <span class="n">in</span>
+	<span class="k">for</span> <span class="n">i</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="m">5</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span> <span class="p">{</span>
+		<span class="n">out</span> <span class="o">=</span> <span class="n">worker</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="k">func</span><span class="p">(</span><span class="n">value</span> <span class="kt">int</span><span class="p">)</span> <span class="kt">int</span> <span class="p">{</span>
+			<span class="k">return</span> <span class="n">value</span> <span class="o">+</span> <span class="m">1</span>
+		<span class="p">})</span>
+	<span class="p">}</span>
+	<span class="k">return</span> <span class="n">out</span>
+<span class="p">}</span>
+
+<span class="k">func</span> <span class="n">main</span><span class="p">()</span> <span class="p">{</span>
+	<span class="n">in</span> <span class="o">:=</span> <span class="nb">make</span><span class="p">(</span><span class="k">chan</span> <span class="kt">int</span><span class="p">)</span>
+	<span class="n">out</span> <span class="o">:=</span> <span class="n">run</span><span class="p">(</span><span class="n">in</span><span class="p">)</span>
+
+	<span class="k">go</span> <span class="k">func</span><span class="p">()</span> <span class="p">{</span>
+		<span class="k">defer</span> <span class="nb">close</span><span class="p">(</span><span class="n">in</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">value</span> <span class="o">:=</span> <span class="m">0</span><span class="p">;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="m">5</span><span class="p">;</span> <span class="n">value</span><span class="o">++</span> <span class="p">{</span>
+			<span class="n">in</span> <span class="o">&lt;-</span> <span class="n">value</span>
+		<span class="p">}</span>
+	<span class="p">}()</span>
+
+	<span class="k">for</span> <span class="n">value</span> <span class="o">:=</span> <span class="k">range</span> <span class="n">out</span> <span class="p">{</span>
+		<span class="n">fmt</span><span class="o">.</span><span class="n">Println</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+	<span class="p">}</span>
+<span class="p">}</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>The producer closes the input channel when it is done. Each stage drains its input and closes only its own output. That lets the final loop finish without a separate signal. This English version makes the input and output loops runnable; they were left commented out in the original note.</p>
+
+<p>With unbuffered channels, a slow downstream stage naturally makes upstream sends wait. The example assumes the caller drains the final channel. If a consumer can stop early, add cancellation so a sender cannot remain blocked. See <a href="https://go.dev/blog/pipelines">Go Concurrency Patterns: Pipelines and cancellation</a> for that case.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

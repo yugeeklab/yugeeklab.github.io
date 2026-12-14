@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>(Chromium) CodeHealth : Remove use of ListValue::GetDictionary() | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="(Chromium) CodeHealth : Remove use of ListValue::GetDictionary()" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="Code Health Issue 란" />
+<meta property="og:description" content="Code Health Issue 란" />
+<link rel="canonical" href="https://yugeeklab.github.io/posts/chromium-codehealth-remove-use-of-listvalue-getdictionary/" />
+<meta property="og:url" content="https://yugeeklab.github.io/posts/chromium-codehealth-remove-use-of-listvalue-getdictionary/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-10-26T16:36:19+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="(Chromium) CodeHealth : Remove use of ListValue::GetDictionary()" />
+<script type="application/ld+json">
+{"headline":"(Chromium) CodeHealth : Remove use of ListValue::GetDictionary()","dateModified":"2021-10-26T17:04:02+09:00","datePublished":"2021-10-26T16:36:19+09:00","description":"Code Health Issue 란","url":"https://yugeeklab.github.io/posts/chromium-codehealth-remove-use-of-listvalue-getdictionary/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/posts/chromium-codehealth-remove-use-of-listvalue-getdictionary/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>(Chromium) CodeHealth : Remove use of ListValue::GetDictionary()</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-10-26T16:36:19+09:00">Oct 26, 2021</time>
+        
+          <a class="portfolio-language" href="/writing/chromium-list-bounds-review/" hreflang="en">English</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <h2 id="code-health-issue-란">Code Health Issue 란</h2>
+
+<p>Code Health 이슈는 가장 접근하기 쉬운 이슈이다.
+오래된 함수를 새 함수로 교체하는 작업을 해준다.</p>
+
+<p>나는 ListValue::Get() 함수를 Value::GetList()[] 함수로 바꾸는 작업을 해주었다.</p>
+
+<h2 id="oob란">OOB란?</h2>
+
+<p>이 작업을 하고 리뷰를 받는 중에 Reviewer가 물었다.</p>
+
+<blockquote>
+  <p>“Just confirming, this CHECKS on range OOB, right?”</p>
+</blockquote>
+
+<p>Out Of Bound의 준말이다. Out Of Bound 체크를 안할 경우 잘못된 메모리에 접근하더라도 프로그램이 종료되지 않는다.</p>
+
+<p>나는 chromium의 소스들을 몇 시간 동안 탐색한 뒤에 답할 수 있었다.</p>
+
+<blockquote>
+  <p>Actually, I’m not sure. But I can guess it performs bounds CHECKs according to the last paragraph of “base/containers/checked_range.h”</p>
+</blockquote>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+</pre></td><td class="rouge-code"><pre>In "base/containers/checked_range.h"
+// CheckedContiguousRange is a light-weight wrapper around a container modeling
+// the ContiguousContainer requirement \[1, 2]. Effectively this means that the
+// container stores its elements contiguous in memory. Furthermore, it is
+// expected that base::data(container) and base::size(container) are valid
+// expressions, and that data() + idx is dereferenceable for all idx in the
+// range \[0, size()). In the standard library this includes the containers
+// std::string, std::vector and std::array, but other containers like
+// std::initializer_list and C arrays are supported as well.
+//
+// In general this class is in nature quite similar to base::span, and its API
+// is inspired by it. Similarly to base::span (and other view-like containers
+// such as base::StringPiece) callers are encouraged to pass checked ranges by
+// value.
+//
+// However, one important difference is that this class stores a pointer to the
+// underlying container (as opposed to just storing its data() and size()), and
+// thus is able to deal with changes to the container, such as removing or
+// adding elements.
+//
+// Note however that this class still does not extend the life-time of the
+// underlying container, and thus callers need to make sure that the container
+// outlives the view to avoid dangling pointers and references.
+//
+// Lastly, this class leverages base::CheckedContiguousIterator to perform
+// bounds CHECKs, causing program termination when e.g. dereferencing the end
+// iterator.
+//
+// [1] &lt;https://en.cppreference.com/w/cpp/named_req/ContiguousContainer&gt;
+// [2]
+// &lt;https://eel.is/c++draft/container.requirements.general#def:contiguous_container&gt;
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<blockquote>
+  <p>And I can find there’s also death test in “checked_range_unitttest.cc”</p>
+</blockquote>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+</pre></td><td class="rouge-code"><pre>TEST(CheckedContiguousRange, OutOfBoundsDeath) {
+std::vector&lt;int&gt; empty_vector; CheckedContiguousRange&lt;std::vector&lt;int&gt;&gt; empty_range(empty_vector);
+ASSERT_DEATH_IF_SUPPORTED(empty_range[0], "");
+ASSERT_DEATH_IF_SUPPORTED(empty_range.front(), "");
+ASSERT_DEATH_IF_SUPPORTED(empty_range.back(), "");
+static constexpr int array[] = {0, 1, 2};
+constexpr CheckedContiguousRange&lt;const int[3]&gt; range(array);
+ASSERT_DEATH_IF_SUPPORTED(range[3], "");
+}
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>리뷰가 잘 끝났고 Merge가 완료되었다.</p>
+
+  </div>
+
+  
+    
+    
+      <footer class="portfolio-article-meta"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+    
+  
+</article>
+
+  </main>
+</body>
+</html>

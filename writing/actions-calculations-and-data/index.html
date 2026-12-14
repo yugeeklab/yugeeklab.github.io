@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Functional Programming: Actions, Calculations, and Data | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Functional Programming: Actions, Calculations, and Data" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/actions-calculations-and-data/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/actions-calculations-and-data/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2023-02-26T18:35:18+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Functional Programming: Actions, Calculations, and Data" />
+<script type="application/ld+json">
+{"headline":"Functional Programming: Actions, Calculations, and Data","dateModified":"2023-02-26T18:35:18+09:00","datePublished":"2023-02-26T18:35:18+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/actions-calculations-and-data/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/actions-calculations-and-data/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Functional Programming: Actions, Calculations, and Data</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2023-02-26T18:35:18+09:00">Feb 26, 2023</time>
+        
+          <a class="portfolio-language" href="/posts/1-%EC%95%A1%EC%85%98-%EA%B3%84%EC%82%B0-%EB%8D%B0%EC%9D%B4%ED%84%B0/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>I picked up Eric Normand’s <a href="https://www.manning.com/books/grokking-simplicity"><em>Grokking Simplicity</em></a> to learn functional programming. What stuck with me were two more familiar questions: what makes code good, and why are some programs hard to test? The book’s distinction between actions, calculations, and data gave me a way to talk about both.</p>
+
+<h2 id="actions">Actions</h2>
+
+<p>An action depends on when or how often it runs, or it changes something outside the function. A database read can return a different result on the next call; an API request can fail, trigger a change, or charge an account. Even a read with no intended side effect depends on external state.</p>
+
+<p>Actions are unavoidable. The useful design decision is where to put them. A function that calls an action inherits that dependency, making callers harder to test on their own. I try to keep I/O near the edge of the program, pass its results into ordinary functions, and let those functions work with values rather than services.</p>
+
+<h2 id="calculations">Calculations</h2>
+
+<p>A calculation returns the same result for the same input and does not change the outside world. Simple addition is one example; factorial is another:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+</pre></td><td class="rouge-code"><pre><span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="k">def</span> <span class="nf">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="c1"># n is a non-negative integer.
+</span>    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>These functions are easy to test without a clock, a network, or a fixture for a database. Functions such as <code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code>, and <code class="language-plaintext highlighter-rouge">reduce</code> are useful ways of combining transformations on collections. Their callbacks still need to be free of effects if we want the whole operation to behave like a calculation.</p>
+
+<h2 id="data">Data</h2>
+
+<p>Data is the information that actions and calculations pass around. Treating a value as immutable means building a new value rather than changing the one another part of the program may still be using.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre></td><td class="rouge-code"><pre><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="n">doubled</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="n">numbers</span><span class="p">))</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>Here the original list remains unchanged. My takeaway was to make the boundary visible: fetch or save data in an action, transform it in a calculation, and pass the result on as data.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

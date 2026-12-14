@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Writing Tests for Chromium Changes | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Writing Tests for Chromium Changes" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/testing-chromium/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/testing-chromium/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-19T23:11:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Writing Tests for Chromium Changes" />
+<script type="application/ld+json">
+{"headline":"Writing Tests for Chromium Changes","dateModified":"2021-09-19T23:11:00+09:00","datePublished":"2021-09-19T23:11:00+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/testing-chromium/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/testing-chromium/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Writing Tests for Chromium Changes</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-19T23:11:00+09:00">Sep 19, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/chromium-test/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>By the time I wrote this I had fixed three Chromium issues, each with a test. These are notes from my 2021 checkout; use the official documentation for current tooling.</p>
+
+<h2 id="where-to-start">Where to start</h2>
+
+<p>Add or update a test when a patch changes behavior. I searched Chromium for the function I was changing, found tests for related behavior, and read earlier patches. Starting from a neighboring test was usually easier than starting from scratch. When the right coverage was unclear, I asked the reviewer.</p>
+
+<h2 id="unit-tests">Unit tests</h2>
+
+<p>I built Blink’s <a href="https://google.github.io/googletest/primer.html">GoogleTest</a> suite and filtered it to the cases I wanted:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre></td><td class="rouge-code"><pre>autoninja <span class="nt">-C</span> out/Default blink_unittests
+out/Default/blink_unittests <span class="nt">--gtest_filter</span><span class="o">=</span><span class="s1">'Foo*'</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<h2 id="blink-web-tests">Blink web tests</h2>
+
+<p>I built the web-test target and ran the driver against my local build:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre></td><td class="rouge-code"><pre>autoninja <span class="nt">-C</span> out/Default blink_tests
+third_party/blink/tools/run_web_tests.py <span class="nt">-t</span> Default
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>In one review I moved an older JavaScript test from <code class="language-plaintext highlighter-rouge">js-test.js</code> to <code class="language-plaintext highlighter-rouge">testharness.js</code>. The latter offers <code class="language-plaintext highlighter-rouge">test()</code> for synchronous checks, <code class="language-plaintext highlighter-rouge">async_test()</code> for callbacks, and <code class="language-plaintext highlighter-rouge">promise_test()</code> for promises.</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+</pre></td><td class="rouge-code"><pre><span class="nx">test</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">assert_equals</span><span class="p">(</span><span class="nb">String</span><span class="p">(</span><span class="kc">true</span><span class="p">),</span> <span class="dl">'</span><span class="s1">true</span><span class="dl">'</span><span class="p">),</span> <span class="dl">'</span><span class="s1">Convert a boolean</span><span class="dl">'</span><span class="p">);</span>
+<span class="nx">async_test</span><span class="p">(</span><span class="nx">t</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">setTimeout</span><span class="p">(</span><span class="nx">t</span><span class="p">.</span><span class="nx">step_func_done</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">assert_true</span><span class="p">(</span><span class="kc">true</span><span class="p">)),</span> <span class="mi">0</span><span class="p">);</span>
+<span class="p">},</span> <span class="dl">'</span><span class="s1">Complete a callback</span><span class="dl">'</span><span class="p">);</span>
+<span class="nx">promise_test</span><span class="p">(</span><span class="k">async</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">value</span> <span class="o">=</span> <span class="k">await</span> <span class="nb">Promise</span><span class="p">.</span><span class="nx">resolve</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+  <span class="nx">assert_true</span><span class="p">(</span><span class="nx">value</span><span class="p">);</span>
+<span class="p">},</span> <span class="dl">'</span><span class="s1">Resolve a promise</span><span class="dl">'</span><span class="p">);</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>Use the comparison that matches the behavior: reference tests compare rendered HTML; pixel tests compare screenshots; layout, text, and markup tests compare their respective dumps; audio tests compare WAV output. Rendering baselines can vary by platform. The <a href="https://source.chromium.org/chromium/chromium/src/+/main:docs/testing/writing_web_tests.md">guide to writing Blink web tests</a> covers each format.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

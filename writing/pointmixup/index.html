@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Reading Notes: PointMixup for Point Clouds | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Reading Notes: PointMixup for Point Clouds" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/pointmixup/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/pointmixup/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Reading Notes: PointMixup for Point Clouds" />
+<script type="application/ld+json">
+{"headline":"Reading Notes: PointMixup for Point Clouds","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/pointmixup/","@type":"WebPage","@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+    <script>
+      window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']]}};
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Reading Notes: PointMixup for Point Clouds</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-23T23:11:00+09:00">Sep 23, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/point-mixup/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p><a href="https://arxiv.org/abs/2008.06374">PointMixup: Augmentation for Point Clouds</a> by Yunlu Chen and colleagues takes the idea behind image mixup and asks how to apply it to unordered sets of 3D points. These are my notes on the correspondence problem and the paper’s interpolation method.</p>
+
+<h2 id="why-cant-we-mix-point-clouds-like-images">Why can’t we mix point clouds like images?</h2>
+
+<p>An image gives us a common grid. We can combine two images by averaging the values at corresponding pixel locations. Raw point clouds have no equivalent ordering: the point at position <code class="language-plaintext highlighter-rouge">i</code> in one array does not necessarily match the point at position <code class="language-plaintext highlighter-rouge">i</code> in the other.</p>
+
+<p>Taking the union can double the number of points if the sets are disjoint. My first thought was to sample a fraction of the points from each input, which preserves the size of the result. The paper discusses this as <strong>point-sampling interpolation</strong>. The open question is whether the resulting geometry supports the same mixture of labels. For example, if the sampled points omit a class-defining feature, the nominal sampling ratio may tell us less than we expect about the shape that remains.</p>
+
+<h2 id="interpolating-along-a-shortest-path">Interpolating along a shortest path</h2>
+
+<p>For two point sets of equal size, the paper uses an optimal one-to-one assignment. It matches each source point to a target point so that the total Euclidean transport cost is as small as possible. This is an Earth Mover’s Distance (EMD) problem:</p>
+
+\[\begin{aligned}
+\phi^* &amp;= \arg\min_{\phi}\sum_{i=1}^{N}\lVert x_i-y_{\phi(i)}\rVert_2, \\
+d_{\mathrm{EMD}}(X,Y) &amp;= \frac{1}{N}\sum_{i=1}^{N}\lVert x_i-y_{\phi^*(i)}\rVert_2.
+\end{aligned}\]
+
+<p>Then, rather than selecting a subset of points, we move every point partway toward its match. With $\lambda$ between zero and one:</p>
+
+\[S^{(\lambda)} =
+\left\{(1-\lambda)x_i + \lambda y_{\phi^*(i)}\right\}_{i=1}^{N}.\]
+
+<p>The same weight can combine the training labels. The geometry now changes along a path between the two inputs rather than jumping as different points are sampled. That is what I found useful in the paper’s comparison: two sampled mixes can share similar points while carrying different label weights; a shortest-path interpolation gives a more explicit geometric interpretation of the weight.</p>
+
+<h2 id="mixing-features-as-well-as-positions">Mixing features as well as positions</h2>
+
+<p>The paper also extends the idea to an intermediate feature representation. The matched indices are used to mix both coordinates and their associated features:</p>
+
+\[\begin{aligned}
+x_i^{\mathrm{mix}} &amp;= (1-\lambda)x_i + \lambda y_{\phi^*(i)}, \\
+z_i^{\mathrm{mix}} &amp;= (1-\lambda)z_i^{(x)} + \lambda z_{\phi^*(i)}^{(y)}.
+\end{aligned}\]
+
+<p>My takeaway: for unordered data, deciding <strong>what corresponds to what</strong> is the key step. Once that is defined, the interpolation itself is straightforward.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

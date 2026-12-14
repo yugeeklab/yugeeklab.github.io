@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Deep Learning for LiDAR: 3D Detection and Data Augmentation | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Deep Learning for LiDAR: 3D Detection and Data Augmentation" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/lidar-and-deep-learning/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/lidar-and-deep-learning/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-12T23:11:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Deep Learning for LiDAR: 3D Detection and Data Augmentation" />
+<script type="application/ld+json">
+{"headline":"Deep Learning for LiDAR: 3D Detection and Data Augmentation","dateModified":"2021-09-12T23:11:00+09:00","datePublished":"2021-09-12T23:11:00+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/lidar-and-deep-learning/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/lidar-and-deep-learning/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Deep Learning for LiDAR: 3D Detection and Data Augmentation</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-12T23:11:00+09:00">Sep 12, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/lidar-deep-learning/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>While reading a paper on data augmentation for LiDAR, I found a useful overview of research in the area. These are my notes from 2021.</p>
+
+<h2 id="3d-object-detection">3D object detection</h2>
+
+<p>One way to group 3D detectors is by how they represent the input:</p>
+
+<ul>
+  <li><strong>Projection- or view-based methods</strong> project the cloud into one or more views.</li>
+  <li><strong>Voxel-based methods</strong> divide 3D space into cells. VoxelNet and SECOND are examples.</li>
+  <li><strong>Point-based methods</strong> work directly with the sampled points. PointRCNN is one example. PointPillars takes a related approach: it groups points into vertical columns and passes a bird’s-eye-view feature map to a 2D detection network.</li>
+</ul>
+
+<p>Some methods combine representations. PV-RCNN, for example, combines voxel and point-level features.</p>
+
+<h2 id="lidar-data-augmentation">LiDAR data augmentation</h2>
+
+<p>I noted three broad approaches:</p>
+
+<ul>
+  <li><strong>Simulation:</strong> generate data virtually, for example with Unreal. Differences between simulated and real data make domain adaptation important.</li>
+  <li><strong>Real plus synthetic:</strong> insert synthetic objects into data collected by a LiDAR sensor.</li>
+  <li><strong>Global transformations:</strong> rotate or crop a point cloud much as we transform an image.</li>
+</ul>
+
+<p>The papers I noted cover different tasks: InstaBoost augments images for instance segmentation; <a href="/writing/pointmixup/">PointMixup</a> adapts mixup to point clouds; GT-Aug is used for object detection; and PointAugment is used for object classification.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

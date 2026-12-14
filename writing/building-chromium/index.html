@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Building Chromium: What GN and Ninja Do | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Building Chromium: What GN and Ninja Do" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/building-chromium/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/building-chromium/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Building Chromium: What GN and Ninja Do" />
+<script type="application/ld+json">
+{"headline":"Building Chromium: What GN and Ninja Do","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/building-chromium/","@type":"WebPage","@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Building Chromium: What GN and Ninja Do</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-12-06T15:02:45+09:00">Dec 6, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/chromium-chromium%EC%9D%98-%EB%B9%8C%EB%93%9C/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>When I first built Chromium, the useful distinction was between generating the build configuration and running the build. With the source checked out and the platform prerequisites installed, the basic commands from the repository root are:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+</pre></td><td class="rouge-code"><pre>gn gen out/Default
+gn args out/Default
+autoninja <span class="nt">-C</span> out/Default chrome
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gn gen</code> generates build files in the output directory.</li>
+  <li><code class="language-plaintext highlighter-rouge">gn args</code> opens the build configuration for that directory.</li>
+  <li><code class="language-plaintext highlighter-rouge">autoninja</code> runs Chromium’s build wrapper for the <code class="language-plaintext highlighter-rouge">chrome</code> target from that output directory. This note originally used Ninja; current Chromium toolchains may use Siso.</li>
+</ul>
+
+<h2 id="why-do-i-need-an-incremental-build">Why do I need an incremental build?</h2>
+
+<p>A build system automates steps such as compiling source files into object files and linking those objects into an executable. It also tracks dependencies so it can avoid repeating work that is still up to date.</p>
+
+<p>Suppose an executable depends on object files built from <code class="language-plaintext highlighter-rouge">main.c</code>, <code class="language-plaintext highlighter-rouge">memo.c</code>, and <code class="language-plaintext highlighter-rouge">io.c</code>. If only <code class="language-plaintext highlighter-rouge">memo.c</code> changes, an incremental build can recompile it, reuse the other two object files, and then relink. Changing a shared header, a compiler flag, or a generated input can invalidate more targets. The build graph, rather than the timestamp on a single source file, determines what must run again.</p>
+
+<p>In a familiar Make-based setup, CMake can generate Makefiles and Make can run the build. In Chromium, think of GN as the generator and Ninja or Siso as the executor.</p>
+
+<p>For platform setup and current toolchain details, see the <a href="https://chromium.googlesource.com/chromium/src/+/HEAD/docs/linux/build_instructions.md">official Chromium Linux build guide</a>.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

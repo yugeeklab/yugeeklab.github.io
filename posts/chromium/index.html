@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>(Chromium) CodeHealth : Remove use of ListValue::GetString() | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="(Chromium) CodeHealth : Remove use of ListValue::GetString()" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="Code Health Issue 란" />
+<meta property="og:description" content="Code Health Issue 란" />
+<link rel="canonical" href="https://yugeeklab.github.io/posts/chromium/" />
+<meta property="og:url" content="https://yugeeklab.github.io/posts/chromium/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-11-29T16:41:09+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="(Chromium) CodeHealth : Remove use of ListValue::GetString()" />
+<script type="application/ld+json">
+{"headline":"(Chromium) CodeHealth : Remove use of ListValue::GetString()","dateModified":"2021-11-29T16:45:49+09:00","datePublished":"2021-11-29T16:41:09+09:00","description":"Code Health Issue 란","url":"https://yugeeklab.github.io/posts/chromium/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/posts/chromium/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+    <script>
+      window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']]}};
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>(Chromium) CodeHealth : Remove use of ListValue::GetString()</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-11-29T16:41:09+09:00">Nov 29, 2021</time>
+        
+          <a class="portfolio-language" href="/writing/chromium-string-accessor-cleanup/" hreflang="en">English</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <h2 id="code-health-issue-란">Code Health Issue 란</h2>
+
+<p>Code Health 이슈는 가장 접근하기 쉬운 이슈이다.
+오래된 함수를 새 함수로 교체하는 작업을 해준다.</p>
+
+<p>나는 ListValue::GetString() 함수를 Value::GetString() 함수로 바꾸는 작업을 해주었다.</p>
+
+<h2 id="merge">Merge</h2>
+
+<p>사실 너무 간단한 작업이라 금방 끝났고 리뷰 과정에서도 별 문제없이 Merge 되었다.</p>
+
+  </div>
+
+  
+    
+    
+      <footer class="portfolio-article-meta"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+    
+  
+</article>
+
+  </main>
+</body>
+</html>

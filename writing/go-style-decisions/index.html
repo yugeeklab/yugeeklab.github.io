@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Go Style Decisions: Repetition and Comments | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Go Style Decisions: Repetition and Comments" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/go-style-decisions/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/go-style-decisions/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Go Style Decisions: Repetition and Comments" />
+<script type="application/ld+json">
+{"headline":"Go Style Decisions: Repetition and Comments","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/go-style-decisions/","@type":"WebPage","@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Go Style Decisions: Repetition and Comments</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2023-07-09T20:53:35+09:00">Jul 9, 2023</time>
+        
+          <a class="portfolio-language" href="/posts/%EB%B2%88%EC%97%AD-go-style-decision-2/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>These are my notes on the repetition, commentary, and examples sections of Google’s <a href="https://google.github.io/styleguide/go/decisions">Go Style Decisions</a>. I first published them in Korean in July 2023. Consult Google’s original guide for the full recommendations.</p>
+
+<h2 id="let-context-carry-part-of-the-name">Let context carry part of the name</h2>
+
+<p>A package qualifier is already part of what a caller reads. In a package named <code class="language-plaintext highlighter-rouge">invoice</code>, <code class="language-plaintext highlighter-rouge">invoice.New</code> usually tells the reader enough; <code class="language-plaintext highlighter-rouge">invoice.NewInvoice</code> repeats the noun. Inside that package, <code class="language-plaintext highlighter-rouge">Report</code> can be clearer than <code class="language-plaintext highlighter-rouge">InvoiceReport</code> when every report is already about invoices. The objective is to make the name easier to read in context, not simply shorter.</p>
+
+<p>The same idea applies to local variables. Prefer a name that describes the value’s role. For example, if the surrounding code makes the type obvious, <code class="language-plaintext highlighter-rouge">timeout</code> is more useful than <code class="language-plaintext highlighter-rouge">timeoutDuration</code>. When one function works with both the raw input and a parsed value, distinguishing them can be helpful:</p>
+
+<div class="language-go highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre></td><td class="rouge-code"><pre><span class="n">limitText</span> <span class="o">:=</span> <span class="n">r</span><span class="o">.</span><span class="n">FormValue</span><span class="p">(</span><span class="s">"limit"</span><span class="p">)</span>
+<span class="n">limit</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">strconv</span><span class="o">.</span><span class="n">Atoi</span><span class="p">(</span><span class="n">limitText</span><span class="p">)</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>The call site also matters when naming results. In <code class="language-plaintext highlighter-rouge">cache.HitCount()</code>, a named return value such as <code class="language-plaintext highlighter-rouge">hitCount</code> adds little by itself. Retain result names when they distinguish values that would otherwise be unclear, especially if several results share a type.</p>
+
+<h2 id="write-comments-where-readers-will-use-them">Write comments where readers will use them</h2>
+
+<ul>
+  <li>Keep source comments readable in a narrow editor or review pane. A line near 80 columns is a useful guideline, not a reason to break a URL or reformat unrelated code.</li>
+  <li>Give top-level exported declarations documentation that starts with the declared name and explains the contract. For example: <code class="language-plaintext highlighter-rouge">// Open reads the index at path and returns a read-only handle.</code></li>
+  <li>Give complete sentences normal capitalization and punctuation. A brief field annotation can be a phrase where the field name already provides the subject.</li>
+  <li>Indent literal snippets in doc comments and preview how the result renders. A paragraph that reads well in the source may be less clear on the package page.</li>
+</ul>
+
+<h2 id="show-how-the-package-is-used">Show how the package is used</h2>
+
+<p>Put a small, runnable usage example in an <code class="language-plaintext highlighter-rouge">example_test.go</code> file when it would help a caller understand the API. A Go example with expected output can also be checked by <code class="language-plaintext highlighter-rouge">go test</code>. When a runnable example is impractical, a concise snippet in the docs can still show the call sequence. The <a href="https://pkg.go.dev/time#example-Duration"><code class="language-plaintext highlighter-rouge">time.Duration</code> example</a> is a useful reference.</p>
+
+<p>See also <a href="https://go.dev/doc/effective_go#commentary">Effective Go: Commentary</a> and Google’s <a href="https://google.github.io/styleguide/go/best-practices#documentation-conventions">documentation conventions</a>.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>

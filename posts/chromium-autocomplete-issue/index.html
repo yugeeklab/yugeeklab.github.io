@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>(Chromium) Improve text matching for datalist | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="(Chromium) Improve text matching for datalist" />
+<meta property="og:locale" content="ko" />
+<meta name="description" content="크로미엄의 이슈를 탐색하다가 드디어 이해 가능한 이슈를 발견했다. 내가 크로미엄에서 첫번째로 해결한 이슈다." />
+<meta property="og:description" content="크로미엄의 이슈를 탐색하다가 드디어 이해 가능한 이슈를 발견했다. 내가 크로미엄에서 첫번째로 해결한 이슈다." />
+<link rel="canonical" href="https://yugeeklab.github.io/posts/chromium-autocomplete-issue/" />
+<meta property="og:url" content="https://yugeeklab.github.io/posts/chromium-autocomplete-issue/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-09-26T15:44:00+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="(Chromium) Improve text matching for datalist" />
+<script type="application/ld+json">
+{"headline":"(Chromium) Improve text matching for datalist","dateModified":"2021-09-28T10:15:15+09:00","datePublished":"2021-09-26T15:44:00+09:00","description":"크로미엄의 이슈를 탐색하다가 드디어 이해 가능한 이슈를 발견했다. 내가 크로미엄에서 첫번째로 해결한 이슈다.","url":"https://yugeeklab.github.io/posts/chromium-autocomplete-issue/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/posts/chromium-autocomplete-issue/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>(Chromium) Improve text matching for datalist</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-09-26T15:44:00+09:00">Sep 26, 2021</time>
+        
+          <a class="portfolio-language" href="/writing/chromium-autocomplete/" hreflang="en">English</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>크로미엄의 이슈를 탐색하다가 드디어 이해 가능한 이슈를 발견했다. 내가 크로미엄에서 첫번째로 해결한 이슈다.</p>
+
+<h1 id="issue-설명">Issue 설명</h1>
+
+<p><img src="../../assets/img/2021-09-26-chromium-autocomplete-issue/image-20210926154849732.png" alt="image-20210926154849732" /></p>
+
+<p>위 사진은 Issue를 보고한 분이 올려준 html 파일이다. 설명은 간단하다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre></td><td class="rouge-code"><pre><span class="nt">&lt;datalist</span> <span class="na">id=</span><span class="s">"DataListId"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;option</span> <span class="na">value=</span><span class="s">"2485"</span><span class="nt">&gt;</span>Hozelock 10m Mini Auto Reel - 2485<span class="nt">&lt;/option&gt;</span>
+  <span class="nt">&lt;option</span> <span class="na">value=</span><span class="s">"2401"</span><span class="nt">&gt;</span>Hozelock Auto Reel 20m - 2401<span class="nt">&lt;/option&gt;</span>
+  <span class="nt">&lt;option</span> <span class="na">value=</span><span class="s">"2403"</span><span class="nt">&gt;</span>Hozelock Auto Reel 30m - 2403<span class="nt">&lt;/option&gt;</span>
+  <span class="nt">&lt;option</span> <span class="na">value=</span><span class="s">"2595"</span><span class="nt">&gt;</span>Hozelock Auto Reel 40m - 2595<span class="nt">&lt;/option&gt;</span>
+<span class="nt">&lt;/datalist&gt;</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>위와 같은 datalist가 있으면 “hozelock”을 입력했을 때, 모든 결과가 나오고 “hozelock auto”를 입력했을 때 3개의 결과가 나온다. 그리고 “40m auto reel”을 입력했을 때 아무런 결과가 나오지 않는다. “autoreel”을 입력했을 때도 아무런 결과가 나오지 않는다.</p>
+
+<p>이 이슈의 보고자가 원하는 것은 “40m auto reel”을 입력했을 때도 결과가 나오길 원하고 “autoreel”을 입력했을 때도 결과가 나오길 원하는 것이다.</p>
+
+<h1 id="어디에-bug가-살고-있을까">어디에 Bug가 살고 있을까?</h1>
+
+<p>보통 Good-first-bug는 버그가 어디에 살고 있을지 대략 짐작되는 위치를 알려준다. 하지만 이 이슈는 그렇지 않았다. 막막하지만 한번 천천히 고민해보자.</p>
+
+<p>나는 제일 먼저 https://source.chromium.org/chromium/chromium/src 에 들어갔다. 로컬에서 소스코드를 다운 받아 탐색하는 것보다 이 사이트에 들어가 탐색하는 것이 더 편하다.</p>
+
+<p>여기서 대략 짐작되는 여러가지 키워드를 검색했다. 나는 여러 키워드를 검색해보았는데 그 중 datalist라는 키워드가 길을 찾게 해주었다.</p>
+
+<p><img src="../../assets/img/2021-09-26-chromium-autocomplete-issue/image-20210926160244553.png" alt="image-20210926160244553" /></p>
+
+<p>위처럼 여러 결과가 나온다. 페이지를 넘겨가며 하나 하나 봐주면 된다. 일단 내가 고칠 파일은 html 파일은 아닐테고 cc 파일일 것이다. cc파일을 위주로 보던 중 심상치 않은 녀석을 발견했다.</p>
+
+<p><img src="../../assets/img/2021-09-26-chromium-autocomplete-issue/image-20210926160647389.png" alt="image-20210926160647389" /></p>
+
+<p>뭔가 냄새가 술술 풍기지 않는가? 일단 들어가본다. 들어가보면 엄청난 양의 소스코드가 존재한다. 이 중 심상치 않은 함수명을 발견한다.</p>
+
+<div class="language-c++ highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre></td><td class="rouge-code"><pre><span class="n">HTMLInputElement</span><span class="o">::</span><span class="n">FilteredDataListOptions</span><span class="p">()</span> <span class="k">const</span> <span class="p">{};</span>
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>함수 내용도 확인하니 이것이 맞을 것 같다는 확신이 든다.</p>
+
+<p>조금 더 정확한 확신을 위해서 로그를 찍어본다. 다음과 같은 코드를 함수에 추가한다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre></td><td class="rouge-code"><pre>DLOG(INFO) &lt;&lt; "test";
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>보고자 분이 올려주신 html 파일을 실행시켜 보았을 때 로그가 찍히는 것을 확인할 수 있다. 그럼 어디에 이슈가 살고 있는지 알았으니 해결해보자.</p>
+
+<h1 id="이슈-해결하기">이슈 해결하기</h1>
+
+<p>이 이슈를 해결하기 위해 다름과 같은 알고리즘을 만들었다.</p>
+
+<ul>
+  <li>split input into “40m” and “autoreel”</li>
+  <li>for each element(“40m”, “autoreel”)
+    <ul>
+      <li>transform target into trans_target(“hozelockautoreel40m”)</li>
+      <li>find element from tran_target</li>
+      <li>if not found, break</li>
+    </ul>
+  </li>
+</ul>
+
+<p>위와 같이 코드를 짠 다음에 로컬에서 빌드했을 때 제대로 돌아가는 것을 확인했다. 하지만 리뷰를 요청했을 때 몇개의 테스트에서 에러가 발생하는 것을 확인했고, 그 에러는 아무것도 입력되지 않았을 때 전체 옵션이 떠야하는데 내가 짠 코드는 무언가 입력되기 전까지는 아무런 동작도 하지 않았다.</p>
+
+<p>더군다나 리뷰어가 크로미엄 안에 이미 짜놓은 함수(WordBreakIterator)들을 적극 사용하라고 했기에 다시 chromium 소스를 검색할 수 있는 사이트에 들어가 WordBreakIterator를 검색했다.</p>
+
+<p>그렇게 WordBreakerIterator를 다른 사람이 어떻게 사용했는지 공부한 다음 알고리즘을 수정할 수 있었다.</p>
+
+<h1 id="test-파일을-추가">Test 파일을 추가</h1>
+
+<p>나같은 경우 test 파일을 추가했다. 기존의 기능을 개선한 경우에 속하기 때문에 test case를 보고자가 올려준 test file을 기반으로 수정했다.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre></td><td class="rouge-code"><pre>html_input_element_test.cc
+</pre></td></tr></tbody></table></code></pre></div></div>
+
+<p>이 test file은 gtest로써 C++로 작성되었다. 해당 파일의 적절한 위치에 test를 추가해준다.</p>
+
+<h1 id="merge-완료">Merge 완료</h1>
+
+<p>이렇게 Merge가 완료되었다!</p>
+
+  </div>
+
+  
+    
+    
+      <footer class="portfolio-article-meta"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+    
+  
+</article>
+
+  </main>
+</body>
+</html>

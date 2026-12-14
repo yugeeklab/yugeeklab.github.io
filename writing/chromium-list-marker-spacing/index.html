@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>Investigating Chromium’s List Marker Spacing | Taeseong Yu</title>
+<meta name="generator" content="Jekyll v4.2.0" />
+<meta property="og:title" content="Investigating Chromium’s List Marker Spacing" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<meta property="og:description" content="Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems." />
+<link rel="canonical" href="https://yugeeklab.github.io/writing/chromium-list-marker-spacing/" />
+<meta property="og:url" content="https://yugeeklab.github.io/writing/chromium-list-marker-spacing/" />
+<meta property="og:site_name" content="Taeseong Yu" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2021-11-29T16:20:59+09:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Investigating Chromium’s List Marker Spacing" />
+<script type="application/ld+json">
+{"headline":"Investigating Chromium’s List Marker Spacing","dateModified":"2021-11-29T16:20:59+09:00","datePublished":"2021-11-29T16:20:59+09:00","description":"Research interests, selected projects, and engineering notes from Taeseong Yu, a software engineer working on machine learning systems.","url":"https://yugeeklab.github.io/writing/chromium-list-marker-spacing/","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://yugeeklab.github.io/writing/chromium-list-marker-spacing/"},"@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link rel="icon" href="/assets/img/favicons/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/research-home.css">
+  
+</head>
+<body class="research-front">
+  <main class="front-main portfolio-interior">
+    <nav class="front-links portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/">Taeseong Yu</a><span aria-hidden="true">/</span>
+      <a href="/writing/">Writing</a>
+    </nav>
+    <article class="portfolio-article">
+  <header>
+    <h1>Investigating Chromium’s List Marker Spacing</h1>
+    
+    
+    
+    
+      <p class="portfolio-article-meta">
+        <time datetime="2021-11-29T16:20:59+09:00">Nov 29, 2021</time>
+        
+          <a class="portfolio-language" href="/posts/chromium-fix-a-bug-that-marker-pseudo-element-is-adding-extra-margin-right/" hreflang="ko">Korean</a>
+        
+      </p>
+    
+  </header>
+
+  <div class="portfolio-prose">
+    <p>I picked up a Chromium issue about the extra space after a list marker. It looked like a small CSS rendering fix. The change itself was small; verifying it across platforms was the hard part.</p>
+
+<h2 id="what-the-issue-looked-like">What the issue looked like</h2>
+
+<p>With <code class="language-plaintext highlighter-rouge">list-style-position: inside</code>, Chromium allocated more space after the marker than the report expected. The resulting text did not line up the same way as in Firefox. The difference is subtle in the before-and-after captures:</p>
+
+<p><img src="/assets/img/uploads/chromium-margin-before.jpg" alt="Chromium rendering before the spacing change" /></p>
+
+<p><img src="/assets/img/uploads/chromium-margin-after.jpg" alt="Chromium rendering after the spacing change" /></p>
+
+<p>See <a href="https://bugs.chromium.org/p/chromium/issues/detail?id=1241974">the original Chromium issue</a> for the comparison.</p>
+
+<h2 id="why-i-stopped">Why I stopped</h2>
+
+<p>Changing the spacing affected many rendering baselines, even on Linux alone. The patch also needed Windows and macOS verification. I had access to Windows but not a Mac at the time, so I closed out my attempt rather than claiming I could verify the change on all three systems. I did not ship the fix.</p>
+
+<p>It taught me to check which platforms a rendering change will affect before estimating it from the size of the diff.</p>
+
+  </div>
+
+  
+</article>
+
+  </main>
+</body>
+</html>
