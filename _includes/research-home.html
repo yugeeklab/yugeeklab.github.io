@@ -79,6 +79,30 @@
         </div>
       </article>
 
+      <article class="front-project" id="apache-paimon">
+        <p class="front-project-meta">Data infrastructure</p>
+        <div>
+          <h3>Apache Paimon: Spark Streaming Recovery</h3>
+          <p class="front-project-meta">Merged upstream · June 2026</p>
+          <p>I fixed a restart bug so Spark streaming queries resume from a valid checkpoint instead of rescanning the full snapshot.</p>
+          <div class="front-links">
+            <a href="https://github.com/apache/paimon/pull/8207">Merged PR #8207</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="front-project" id="fluentd">
+        <p class="front-project-meta">Log collection</p>
+        <div>
+          <h3>Fluentd: Reliable Log Tailing</h3>
+          <p class="front-project-meta">Merged upstream · July 2024</p>
+          <p>I fixed a bug in <code>in_tail</code> so that skipping oversized log lines no longer drops valid lines.</p>
+          <div class="front-links">
+            <a href="https://github.com/fluent/fluentd/pull/4530">Merged PR #4530</a>
+          </div>
+        </div>
+      </article>
+
       <article class="front-project">
         <img class="front-project-image" src="{{ '/assets/img/research/oomwoo-coverage.png' | relative_url }}" alt="Coverage and map output from the OOMWOO living-room simulation" width="352" height="345">
         <div>
