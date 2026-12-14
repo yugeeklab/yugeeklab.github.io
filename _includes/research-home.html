@@ -60,21 +60,14 @@
       <h2 id="open-source">Open Source</h2>
 
       <article class="front-project" id="slam-toolbox">
-        <a class="front-project-preview" href="https://github.com/SteveMacenski/slam_toolbox/pull/894" aria-label="Read the Gazebo before-and-after results in SLAM Toolbox PR #894">
-          <svg class="front-project-image" viewBox="0 0 352 174" width="352" height="174" role="img" aria-labelledby="slam-result-title" xmlns="http://www.w3.org/2000/svg">
-            <title id="slam-result-title">Occupied map cells outside the room in one Gazebo test: about 290 before, zero after</title>
-            <rect x="2" y="3" width="168" height="110" rx="9" fill="#f7f1ed"/>
-            <rect x="182" y="3" width="168" height="110" rx="9" fill="#edf5f3"/>
-            <g font-family="system-ui, sans-serif" text-anchor="middle">
-              <text x="86" y="38" fill="#754a3b" font-size="23" font-weight="600">Before</text>
-              <text x="266" y="38" fill="#235f55" font-size="23" font-weight="600">After</text>
-              <text x="86" y="90" fill="#683e31" font-size="45" font-weight="700">~290</text>
-              <text x="266" y="90" fill="#1a594f" font-size="45" font-weight="700">0</text>
-              <text x="176" y="142" fill="#303b44" font-size="22" font-weight="600">Map cells outside the room</text>
-              <text x="176" y="166" fill="#58636c" font-size="18">Single Gazebo test</text>
-            </g>
-          </svg>
-        </a>
+        <figure style="margin: 0">
+          <a class="front-project-preview" href="https://joss.theoj.org/papers/10.21105/joss.02783.pdf#page=2" aria-label="View Figure 1 in the SLAM Toolbox paper">
+            <img class="front-project-image" src="{{ '/assets/img/research/slam-toolbox-example.webp' | relative_url }}" alt="Example SLAM Toolbox occupancy map showing aisles in a retail store" width="720" height="416" loading="lazy">
+          </a>
+          <figcaption class="front-project-meta" style="margin: 4px 0 0; font-size: .75rem">
+            Example map: <a href="https://joss.theoj.org/papers/10.21105/joss.02783">Macenski &amp; Jambrecic (2021), Fig. 1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          </figcaption>
+        </figure>
         <div>
           <h3>SLAM Toolbox: LiDAR Mapping and Scan Alignment</h3>
           <p class="front-project-meta">Two merged code contributions · ROS 2 / Gazebo</p>
